@@ -1,16 +1,33 @@
 package com.kroma.ecommerce.controller;
 
-import com.kroma.ecommerce.model.*;
-import com.kroma.ecommerce.model.repository.GarantiaTonoRepository;
-import com.kroma.ecommerce.model.repository.PedidoRepository;
-import com.kroma.ecommerce.model.repository.ProductoRepository;
-import jakarta.servlet.http.HttpSession;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.locks.ReentrantLock;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
-import java.util.*;
+import com.kroma.ecommerce.model.DetallePedido;
+import com.kroma.ecommerce.model.GarantiaTono;
+import com.kroma.ecommerce.model.ItemCarrito;
+import com.kroma.ecommerce.model.Pedido;
+import com.kroma.ecommerce.model.Producto;
+import com.kroma.ecommerce.model.repository.GarantiaTonoRepository;
+import com.kroma.ecommerce.model.repository.PedidoRepository;
+import com.kroma.ecommerce.model.repository.ProductoRepository;
+
+import jakarta.servlet.http.HttpSession;
 
 /**
  * Controlador PedidoController (Hereda de BaseController).
@@ -28,6 +45,7 @@ public class PedidoController extends BaseController {
     private final ProductoRepository productoRepo;
     private final PedidoRepository pedidoRepo;
     private final GarantiaTonoRepository garantiaRepo;
+    private final ReentrantLock stockLock = new ReentrantLock(true);
 
     public PedidoController(ProductoRepository productoRepo,
                             PedidoRepository pedidoRepo,
@@ -170,14 +188,20 @@ public class PedidoController extends BaseController {
             }
 
             List<DetallePedido> detalles = new ArrayList<>();
-            for (ItemCarrito item : carrito) {
-                Producto prod = productoRepo.findById(item.getProductoId())
-                        .orElseThrow(() -> new IllegalArgumentException("El producto " + item.getNombreProducto() + " ya no existe."));
-                prod.descontarStock(item.getCantidad());
-                productoRepo.save(prod);
+            // solo un hilo a la vez puede verificar y descontar stock
+            stockLock.lock();
+            try {
+                for (ItemCarrito item : carrito) {
+                    Producto prod = productoRepo.findById(item.getProductoId())
+                            .orElseThrow(() -> new IllegalArgumentException("El producto " + item.getNombreProducto() + " ya no existe."));
+                    prod.descontarStock(item.getCantidad());
+                    productoRepo.save(prod);
 
-                detalles.add(new DetallePedido(prod.getId(), prod.getCodigo(), prod.getNombre(),
-                        item.getTonoSeleccionado(), item.getHexTono(), item.getCantidad(), prod.getPrecio()));
+                    detalles.add(new DetallePedido(prod.getId(), prod.getCodigo(), prod.getNombre(),
+                            item.getTonoSeleccionado(), item.getHexTono(), item.getCantidad(), prod.getPrecio()));
+                }
+            } finally {
+                stockLock.unlock();
             }
 
             Pedido pedido = new Pedido();
