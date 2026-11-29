@@ -1,6 +1,9 @@
 package com.kroma.ecommerce.model;
 
-import org.springframework.data.annotation.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.MappedSuperclass;
 
 import java.time.Instant;
 
@@ -9,9 +12,11 @@ import java.time.Instant;
  * Define el contrato base de identidad, auditoría temporal y validación polimórfica
  * para todas las entidades del dominio de Kroma Cosmetics S.A.S.
  */
+@MappedSuperclass
 public abstract class EntidadBase {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     private String id;
     private Instant fechaCreacion = Instant.now();
 

@@ -1,8 +1,11 @@
 package com.kroma.ecommerce.model;
 
+import jakarta.persistence.Embeddable;
+
 /**
  * Clase DetallePedido (Composición dentro de Pedido - RS01).
  */
+@Embeddable
 public class DetallePedido {
 
     private String productoId;

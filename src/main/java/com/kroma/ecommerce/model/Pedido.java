@@ -1,7 +1,14 @@
 package com.kroma.ecommerce.model;
 
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -15,7 +22,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * Implementa logística colombiana (RD03), cumplimiento Ley 1480 de 2011 (RD01),
  * trazabilidad de empaque sostenible (RF07) y validación de plazo de garantía (RF06).
  */
-@Document(collection = "pedidos")
+@Entity
+@Table(name = "pedidos")
 public class Pedido extends EntidadBase {
 
     public static final long ENVIO_GRATIS_DESDE = 120_000L;
@@ -31,11 +39,15 @@ public class Pedido extends EntidadBase {
             "Caldas", 11_500L
     );
 
-    @Indexed(unique = true)
+    @Column(unique = true, nullable = false)
     private String numeroPedido = generarCodigo("KRM");
     private String clienteId;
+    @Embedded
     private DatosCliente datosCliente = new DatosCliente();
+    @Embedded
     private DireccionEntrega direccionEntrega = new DireccionEntrega();
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "pedido_items", joinColumns = @JoinColumn(name = "pedido_id"))
     private List<DetallePedido> items = new ArrayList<>();
     private long subtotalProductos;
     private long costoEnvio;
@@ -177,6 +189,7 @@ public class Pedido extends EntidadBase {
     public Instant getFechaEntregaReal() { return fechaEntregaReal; }
     public void setFechaEntregaReal(Instant fechaEntregaReal) { this.fechaEntregaReal = fechaEntregaReal; }
 
+    @Embeddable
     public static class DatosCliente {
         private String nombre;
         private String cedula;
@@ -206,6 +219,7 @@ public class Pedido extends EntidadBase {
         public void setTelefono(String telefono) { this.telefono = telefono; }
     }
 
+    @Embeddable
     public static class DireccionEntrega {
         private String direccion;
         private String ciudad;

@@ -1,6 +1,9 @@
 package com.kroma.ecommerce.model;
 
-import org.springframework.data.annotation.TypeAlias;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
 
 import java.util.List;
 
@@ -9,7 +12,8 @@ import java.util.List;
  * Modela al comprador de Kroma Cosmetics S.A.S. con datos de envío nacional
  * y su perfil de tono guardado desde el Tone Matcher.
  */
-@TypeAlias("cliente")
+@Entity
+@DiscriminatorValue("cliente")
 public class Cliente extends Usuario {
 
     private String cedula = "";
@@ -17,6 +21,7 @@ public class Cliente extends Usuario {
     private String direccion = "";
     private String ciudad = "Bogotá";
     private String departamento = "Cundinamarca";
+    @Embedded
     private PreferenciaTono preferenciaTono = new PreferenciaTono();
 
     public Cliente() {
@@ -69,6 +74,7 @@ public class Cliente extends Usuario {
         return "/mis-pedidos";
     }
 
+    @Embeddable
     public static class PreferenciaTono {
         private String subtono = "Sin definir";
         private String tipoPiel = "Sin definir";

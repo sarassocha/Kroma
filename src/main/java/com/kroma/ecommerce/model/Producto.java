@@ -1,7 +1,13 @@
 package com.kroma.ecommerce.model;
 
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Embeddable;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.Table;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +17,8 @@ import java.util.List;
  * Modela los productos skin-first de Kroma y valida cumplimiento estricto de RD02
  * (Certificación Cruelty-Free y formulación libre de ingredientes abrasivos).
  */
-@Document(collection = "productos")
+@Entity
+@Table(name = "productos")
 public class Producto extends EntidadBase {
 
     public static final List<String> INGREDIENTES_PROHIBIDOS = List.of(
@@ -24,10 +31,12 @@ public class Producto extends EntidadBase {
             "testeo animal"
     );
 
-    @Indexed(unique = true)
+    @Column(unique = true, nullable = false)
     private String codigo;
     private String nombre;
+    @Column(length = 1000)
     private String descripcionCorta;
+    @Column(length = 1000)
     private String descripcionIngredientes;
     private boolean certificacionCrueltyFree = true;
     private boolean libreDeAbrasivos = true;
@@ -36,8 +45,13 @@ public class Producto extends EntidadBase {
     private long precio;
     private long precioAnterior = 0;
     private int stock;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "producto_tipos_piel", joinColumns = @JoinColumn(name = "producto_id"))
+    @Column(name = "tipo_piel")
     private List<String> tipoPiel = new ArrayList<>(List.of("Todo tipo"));
     private String gamaTono = "Universal";
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "producto_tonos", joinColumns = @JoinColumn(name = "producto_id"))
     private List<TonoSwatch> paletaTonos = new ArrayList<>();
     private String imagenUrl = "/images/product-showcase.jpg";
     private boolean destacado = false;
@@ -165,6 +179,7 @@ public class Producto extends EntidadBase {
         return this.stock;
     }
 
+    @Embeddable
     public static class TonoSwatch {
         private String nombreTono;
         private String hex;

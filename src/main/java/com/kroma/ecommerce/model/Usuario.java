@@ -1,7 +1,12 @@
 package com.kroma.ecommerce.model;
 
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.Table;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.List;
@@ -12,7 +17,10 @@ import java.util.regex.Pattern;
  * Encapsula las credenciales con encriptación BCrypt (RNF03) y define
  * comportamiento polimórfico para Cliente y Administrador.
  */
-@Document(collection = "usuarios")
+@Entity
+@Table(name = "usuarios")
+@Inheritance(strategy = InheritanceType.SINGLE_TABLE)
+@DiscriminatorColumn(name = "tipo_usuario", discriminatorType = DiscriminatorType.STRING)
 public abstract class Usuario extends EntidadBase {
 
     private static final BCryptPasswordEncoder ENCODER = new BCryptPasswordEncoder();
@@ -20,7 +28,7 @@ public abstract class Usuario extends EntidadBase {
 
     private String nombre;
 
-    @Indexed(unique = true)
+    @Column(unique = true, nullable = false)
     private String correo;
 
     private String passwordHash;

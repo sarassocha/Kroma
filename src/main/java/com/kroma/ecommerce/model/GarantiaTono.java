@@ -1,8 +1,9 @@
 package com.kroma.ecommerce.model;
 
-import org.springframework.data.annotation.Transient;
-import org.springframework.data.mongodb.core.index.Indexed;
-import org.springframework.data.mongodb.core.mapping.Document;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -14,12 +15,13 @@ import java.util.concurrent.ThreadLocalRandom;
  * Clase GarantiaTono (Hereda de EntidadBase).
  * Administra solicitudes gratuitas de cambio de tono dentro de los 7 días reglamentarios (RF06).
  */
-@Document(collection = "garantias")
+@Entity
+@Table(name = "garantias")
 public class GarantiaTono extends EntidadBase {
 
     public static final int PLAZO_MAXIMO_DIAS = 7;
 
-    @Indexed(unique = true)
+    @Column(unique = true, nullable = false)
     private String codigoSolicitud = "GAR-" + ThreadLocalRandom.current().nextInt(10000, 99999);
     private String pedidoId;
     private String numeroPedido;
@@ -28,6 +30,7 @@ public class GarantiaTono extends EntidadBase {
     private String productoNombre;
     private String tonoOriginal;
     private String tonoSolicitado;
+    @Column(length = 1000)
     private String motivo;
     private String estadoSolicitud = "Pendiente";
     private String empaqueRetorno = "Bolsa Compostable de Retorno Sin Costo";

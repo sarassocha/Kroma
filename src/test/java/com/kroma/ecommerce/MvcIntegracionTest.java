@@ -17,13 +17,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * 4.2 Pruebas de Integración MVC + MongoDB + Seguridad Admin (Java Spring Boot).
+ * 4.2 Pruebas de Integración MVC + MySQL (JPA) + Seguridad Admin (Java Spring Boot).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {
-        "kroma.mongodb.force-embedded=true",
-        "kroma.mongodb.embedded-fallback=true"
+        "spring.datasource.url=jdbc:h2:mem:kroma_test;MODE=MySQL;DB_CLOSE_DELAY=-1",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
+        "spring.jpa.hibernate.ddl-auto=create-drop"
 })
 class MvcIntegracionTest {
 

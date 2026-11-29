@@ -3,7 +3,6 @@ com\kroma\ecommerce\model\GarantiaTono.class
 com\kroma\ecommerce\model\repository\GarantiaTonoRepository.class
 com\kroma\ecommerce\controller\PedidoController.class
 com\kroma\ecommerce\config\WebMvcConfig.class
-com\kroma\ecommerce\config\MongoConfig.class
 com\kroma\ecommerce\model\Usuario.class
 com\kroma\ecommerce\model\DetallePedido.class
 com\kroma\ecommerce\model\Pedido.class
