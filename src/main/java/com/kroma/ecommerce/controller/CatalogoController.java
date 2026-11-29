@@ -16,11 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Controlador CatalogoController (Hereda de BaseController).
- * Gestiona la vista principal de tienda estilo Trendy, filtrado dinámico (RF02)
- * y el asistente virtual Tone Matcher (RF03).
- */
 @Controller
 public class CatalogoController extends BaseController {
 

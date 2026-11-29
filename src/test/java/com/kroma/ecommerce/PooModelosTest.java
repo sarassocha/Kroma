@@ -9,9 +9,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * 4.2 Pruebas Unitarias de POO y Reglas de Dominio - Kroma Cosmetics S.A.S.
- */
 class PooModelosTest {
 
     @Test

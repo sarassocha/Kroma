@@ -5,11 +5,6 @@ import jakarta.persistence.Entity;
 
 import java.util.List;
 
-/**
- * Clase Administrador (Hereda de Usuario).
- * Modela al personal autorizado de Kroma (RU03) con permisos para agregar, editar,
- * eliminar productos y consultar el historial completo de compras.
- */
 @Entity
 @DiscriminatorValue("admin")
 public class Administrador extends Usuario {

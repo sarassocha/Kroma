@@ -9,10 +9,6 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import java.text.NumberFormat;
 import java.util.*;
 
-/**
- * Clase BaseController (POO en la capa Controlador + @ControllerAdvice).
- * Comparte utilidades globales para vistas Thymeleaf y respuestas JSON uniformes.
- */
 @ControllerAdvice
 public class BaseController {
 

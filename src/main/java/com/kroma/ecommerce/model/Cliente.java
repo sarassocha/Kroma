@@ -7,11 +7,6 @@ import jakarta.persistence.Entity;
 
 import java.util.List;
 
-/**
- * Clase Cliente (Hereda de Usuario).
- * Modela al comprador de Kroma Cosmetics S.A.S. con datos de envío nacional
- * y su perfil de tono guardado desde el Tone Matcher.
- */
 @Entity
 @DiscriminatorValue("cliente")
 public class Cliente extends Usuario {

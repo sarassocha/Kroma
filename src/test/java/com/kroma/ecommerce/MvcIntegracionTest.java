@@ -16,9 +16,6 @@ import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * 4.2 Pruebas de Integración MVC + MySQL (JPA) + Seguridad Admin (Java Spring Boot).
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @TestPropertySource(properties = {
@@ -75,11 +72,10 @@ class MvcIntegracionTest {
 
     @Test
     void seguridadAdminYCrudCompletoConHistorial() throws Exception {
-        // 1. Acceso sin sesión a API Admin debe retornar 403
+
         mockMvc.perform(get("/admin/api/pedidos"))
                 .andExpect(status().isForbidden());
 
-        // 2. Cliente normal no puede acceder a /admin/api/pedidos
         MvcResult loginClienteRes = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"correo\":\"camila@ejemplo.com.co\",\"password\":\"Cliente123!\"}"))
@@ -90,7 +86,6 @@ class MvcIntegracionTest {
         mockMvc.perform(get("/admin/api/pedidos").session(clienteSession))
                 .andExpect(status().isForbidden());
 
-        // 3. Login con credenciales especiales de Administrador
         MvcResult loginAdminRes = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"correo\":\"admin@kroma.com.co\",\"password\":\"KromaAdmin2026!\",\"modoAdmin\":true}"))
@@ -99,7 +94,6 @@ class MvcIntegracionTest {
                 .andReturn();
         MockHttpSession adminSession = (MockHttpSession) loginAdminRes.getRequest().getSession(false);
 
-        // 3.5 Verificar que las vistas HTML clave (Admin, Mis Pedidos, Checkout, Login, Tone Matcher) renderizan sin errores Thymeleaf
         mockMvc.perform(get("/tone-matcher")).andExpect(status().isOk());
         mockMvc.perform(get("/checkout")).andExpect(status().isOk());
         mockMvc.perform(get("/auth/login")).andExpect(status().isOk());
@@ -111,12 +105,10 @@ class MvcIntegracionTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Gestión de Catálogo y Ventas Kroma")));
 
-        // 4. Ver historial de compras
         mockMvc.perform(get("/admin/api/pedidos").session(adminSession))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(greaterThanOrEqualTo(1)));
 
-        // 5. Agregar producto
         String nuevoProducto = """
                 {
                   "codigo": "KRM-TEST-JAVA",
@@ -142,7 +134,6 @@ class MvcIntegracionTest {
         JsonNode creadoJson = objectMapper.readTree(creadoRes.getResponse().getContentAsString());
         String prodId = creadoJson.path("producto").path("id").asText();
 
-        // 6. Editar especificaciones del producto
         mockMvc.perform(put("/admin/api/productos/" + prodId)
                         .session(adminSession)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -151,7 +142,6 @@ class MvcIntegracionTest {
                 .andExpect(jsonPath("$.producto.precio").value(45900))
                 .andExpect(jsonPath("$.producto.stock").value(30));
 
-        // 7. Eliminar producto
         mockMvc.perform(delete("/admin/api/productos/" + prodId).session(adminSession))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));

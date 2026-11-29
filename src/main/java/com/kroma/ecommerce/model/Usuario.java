@@ -12,11 +12,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/**
- * Clase Abstracta Usuario (Hereda de EntidadBase).
- * Encapsula las credenciales con encriptación BCrypt (RNF03) y define
- * comportamiento polimórfico para Cliente y Administrador.
- */
 @Entity
 @Table(name = "usuarios")
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -75,9 +70,6 @@ public abstract class Usuario extends EntidadBase {
         this.rol = rol;
     }
 
-    /**
-     * Encripta la contraseña en texto plano mediante BCrypt (RNF03).
-     */
     public void establecerPassword(String plainPassword) {
         if (plainPassword == null || plainPassword.length() < 6) {
             throw new IllegalArgumentException("La contraseña debe tener al menos 6 caracteres.");
@@ -85,9 +77,6 @@ public abstract class Usuario extends EntidadBase {
         this.passwordHash = ENCODER.encode(plainPassword);
     }
 
-    /**
-     * Verifica la contraseña ingresada frente al hash BCrypt almacenado.
-     */
     public boolean verificarPassword(String plainPassword) {
         if (plainPassword == null || this.passwordHash == null || this.passwordHash.isBlank()) {
             return false;

@@ -1,8 +1,5 @@
 package com.kroma.ecommerce.model;
 
-/**
- * Representa un ítem temporal en la bolsa de compras de la sesión del usuario (RF04).
- */
 public class ItemCarrito {
 
     private String productoId;

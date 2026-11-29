@@ -7,11 +7,6 @@ import jakarta.persistence.MappedSuperclass;
 
 import java.time.Instant;
 
-/**
- * Clase Abstracta EntidadBase (RS01 - POO).
- * Define el contrato base de identidad, auditoría temporal y validación polimórfica
- * para todas las entidades del dominio de Kroma Cosmetics S.A.S.
- */
 @MappedSuperclass
 public abstract class EntidadBase {
 
@@ -39,8 +34,5 @@ public abstract class EntidadBase {
         this.fechaCreacion = fechaCreacion != null ? fechaCreacion : Instant.now();
     }
 
-    /**
-     * Método polimórfico obligatorio para validar reglas de negocio de cada entidad.
-     */
     public abstract void validar();
 }

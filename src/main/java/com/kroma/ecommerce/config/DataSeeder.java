@@ -10,9 +10,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
-/**
- * Inicializador de datos en MongoDB (10 productos skin-first, Admin, Cliente y Pedido demo).
- */
 @Component
 public class DataSeeder implements CommandLineRunner {
 

@@ -5,10 +5,6 @@ import org.springframework.stereotype.Service;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Servicio POO ToneMatcherService (RF03).
- * Determina el subtono de piel del usuario y ordena los productos Kroma más compatibles.
- */
 @Service
 public class ToneMatcherService {
 

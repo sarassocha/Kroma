@@ -11,10 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Clase GarantiaTono (Hereda de EntidadBase).
- * Administra solicitudes gratuitas de cambio de tono dentro de los 7 días reglamentarios (RF06).
- */
 @Entity
 @Table(name = "garantias")
 public class GarantiaTono extends EntidadBase {

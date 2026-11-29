@@ -29,11 +29,6 @@ import com.kroma.ecommerce.model.repository.ProductoRepository;
 
 import jakarta.servlet.http.HttpSession;
 
-/**
- * Controlador PedidoController (Hereda de BaseController).
- * Gestiona carrito (RF04), checkout colombiano (RF05, RD01, RD03, RF07)
- * y solicitudes de Garantía de Tono de 7 días (RF06).
- */
 @Controller
 public class PedidoController extends BaseController {
 
@@ -188,7 +183,7 @@ public class PedidoController extends BaseController {
             }
 
             List<DetallePedido> detalles = new ArrayList<>();
-            // solo un hilo a la vez puede verificar y descontar stock
+
             stockLock.lock();
             try {
                 for (ItemCarrito item : carrito) {

@@ -17,11 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * Clase Pedido (Hereda de EntidadBase, compone DetallePedido).
- * Implementa logística colombiana (RD03), cumplimiento Ley 1480 de 2011 (RD01),
- * trazabilidad de empaque sostenible (RF07) y validación de plazo de garantía (RF06).
- */
 @Entity
 @Table(name = "pedidos")
 public class Pedido extends EntidadBase {

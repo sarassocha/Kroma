@@ -16,14 +16,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
 
-/**
- * Controlador AdminController (Hereda de BaseController).
- * Panel Administrativo exclusivo de Kroma (RU03):
- * - Agregar productos
- * - Editar especificaciones de producto
- * - Eliminar productos
- * - Ver historial de compras y gestionar garantías de tono
- */
 @Controller
 @RequestMapping("/admin")
 public class AdminController extends BaseController {
@@ -137,7 +129,6 @@ public class AdminController extends BaseController {
         return "redirect:/admin?ok=" + encode("Producto '" + nombre + "' eliminado del catálogo.");
     }
 
-    // Endpoints API REST para pruebas e integración dinámica
     @GetMapping("/api/pedidos")
     @ResponseBody
     public ResponseEntity<Map<String, Object>> listarHistorialComprasApi() {

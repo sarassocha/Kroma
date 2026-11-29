@@ -14,10 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-/**
- * Controlador AuthController (Hereda de BaseController).
- * Maneja inicio de sesión (Cliente y Administrador), registro y cierre de sesión (RF01, RNF03).
- */
 @Controller
 public class AuthController extends BaseController {
 

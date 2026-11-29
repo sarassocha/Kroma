@@ -8,10 +8,6 @@ import org.springframework.web.servlet.HandlerInterceptor;
 
 import java.util.Map;
 
-/**
- * Interceptor de seguridad para proteger todas las rutas /admin/**.
- * Solo permite el paso a usuarios autenticados con rol "admin".
- */
 @Component
 public class AdminAuthInterceptor implements HandlerInterceptor {
 

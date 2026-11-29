@@ -12,11 +12,6 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Clase Producto (Hereda de EntidadBase).
- * Modela los productos skin-first de Kroma y valida cumplimiento estricto de RD02
- * (Certificación Cruelty-Free y formulación libre de ingredientes abrasivos).
- */
 @Entity
 @Table(name = "productos")
 public class Producto extends EntidadBase {
