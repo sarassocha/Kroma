@@ -1,30 +1,123 @@
-# Kroma Cosmetics S.A.S. — Proyecto Java (MVC + POO + MongoDB)
+# Kroma Cosmetics S.A.S. — Plataforma E-commerce
 
-Plataforma E-commerce en **Java (Spring Boot Web MVC + Thymeleaf + Spring Data MongoDB)** para **Kroma Cosmetics S.A.S.** (*skin-first* y *cruelty-free*), con estética inspirada en **Trendy Shop Colombia**, panel de cliente, panel exclusivo de administrador y pruebas unitarias/integración con JUnit 5.
+Plataforma E-commerce en **Java 21 (Spring Boot 3.4.3 + Web MVC + Thymeleaf + Spring Data JPA + MySQL)** para **Kroma Cosmetics S.A.S.** (*skin-first* y *cruelty-free*).
 
-## Estructura MVC Explícita
+Incluye catálogo con filtros, *Tone Matcher* interactivo, carrito, checkout con Ley 1480, historial de pedidos, garantía de tono y panel de administrador con CRUD de productos.
 
-- **`model/`** (`src/main/java/com/kroma/ecommerce/model/`):
-  - Clases POO con abstracción, herencia, encapsulación y polimorfismo (`EntidadBase`, `Usuario`, `Cliente`, `Administrador`, `Producto`, `DetallePedido`, `Pedido`, `GarantiaTono`, `ToneMatcherService`).
-  - `repository/`: Interfaces `MongoRepository` para persistencia en MongoDB.
-- **`controller/`** (`src/main/java/com/kroma/ecommerce/controller/`):
-  - `BaseController`, `CatalogoController`, `AuthController`, `PedidoController`, `AdminController`.
-- **`views/`** (`src/main/resources/views/`):
-  - Plantillas **Thymeleaf** + **Tailwind CSS** (`fragments/layout.html`, `client/index.html`, `client/tone-matcher.html`, `client/checkout.html`, `client/mis-pedidos.html`, `auth/login.html`, `auth/registro.html`, `admin/dashboard.html`).
+## Requisitos
 
-## Cómo Ejecutar en Windows / Apache NetBeans
+- Java 21 (JDK)
+- MySQL 8 (o cualquier instancia compatible)
+- No se requiere instalar Maven: el proyecto incluye **Maven Wrapper**
 
-```powershell
-# Compilar y ejecutar pruebas unitarias e integración (4.2)
-& "C:\Program Files\Apache NetBeans\java\maven\bin\mvn.cmd" test
+## Puesta en marcha
 
-# Iniciar la aplicación web en http://localhost:8080
-& "C:\Program Files\Apache NetBeans\java\maven\bin\mvn.cmd" spring-boot:run
+```bash
+# 1. Configurar variables de entorno
+cp .env.example .env      # editar DB_PASSWORD y ADMIN_PASSWORD
+
+# 2. Compilar, probar y verificar cobertura
+./mvnw verify             # Windows: mvnw.cmd verify
+
+# 3. Arrancar la aplicación
+./mvnw spring-boot:run    # http://localhost:8080
 ```
 
-> **Nota sobre MongoDB:** Si tienes MongoDB local o MongoDB Atlas, configura `kroma.mongodb.uri` en `src/main/resources/application.properties` (o la variable `MONGODB_URI`). Si no hay un servidor MongoDB activo en `127.0.0.1:27017`, `MongoConfig` inicia automáticamente un servidor MongoDB embebido en Java puro (`mongo-java-server`) para que todo funcione sin configuraciones adicionales.
+En Windows PowerShell:
 
-## Credenciales de Acceso
+```powershell
+.\mvnw.cmd verify
+.\mvnw.cmd spring-boot:run
+```
 
-- **Administrador (`/auth/admin-login`):** `admin@kroma.com.co` / `KromaAdmin2026!`
-- **Cliente Demo (`/auth/login`):** `camila@ejemplo.com.co` / `Cliente123!`
+## Estructura
+
+```
+src/main/java/com/kroma/ecommerce/
+├── model/            Entidades de dominio (POO)
+│   └── repository/   Repositorios Spring Data JPA
+├── controller/       Controladores MVC y API REST
+├── dto/              Objetos de entrada validados
+└── config/           Interceptor de admin, seeder, configuración MVC
+
+src/main/resources/
+├── views/            Plantillas Thymeleaf
+├── static/           CSS, JS e imágenes
+└── application*.properties
+```
+
+## Configuración
+
+| Variable | Descripción | Por defecto |
+|---|---|---|
+| `SERVER_PORT` | Puerto HTTP | `8080` |
+| `DB_HOST` / `DB_PORT` | Host y puerto de MySQL | `localhost` / `3306` |
+| `DB_NAME` | Nombre de la base | `kroma_cosmetics` |
+| `DB_USER` / `DB_PASSWORD` | Credenciales de MySQL | `root` / *(vacío)* |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Administrador inicial | ver `.env.example` |
+| `SPRING_PROFILES_ACTIVE` | Perfil (`dev` o `prod`) | `dev` |
+
+### Perfiles
+
+- **`dev`** (por defecto): recarga de plantillas, SQL visible, `ddl-auto=update`.
+- **`prod`**: plantillas en caché, sin SQL en consola, `ddl-auto=validate`, sin stacktraces al cliente.
+
+```bash
+SPRING_PROFILES_ACTIVE=prod ./mvnw spring-boot:run
+```
+
+## Pruebas y calidad
+
+```bash
+./mvnw test      # solo pruebas
+./mvnw verify    # pruebas + umbral de cobertura JaCoCo (60 % de líneas)
+```
+
+| Suite | Pruebas |
+|---|---|
+| `PooModelosTest` | 5 |
+| `ValidacionesNegativasTest` | 14 |
+| `MvcIntegracionTest` | 3 |
+| `ApiErroresControladosTest` | 11 |
+| **Total** | **33** |
+
+Reporte de cobertura: `target/site/jacoco/index.html`
+
+La integración continua (`.github/workflows/ci.yml`) ejecuta `./mvnw -B verify` en cada push a `main`.
+
+## Endpoints principales
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/` | Catálogo con filtros |
+| `GET` | `/tone-matcher` | Diagnóstico interactivo de subtono |
+| `POST` | `/api/tone-matcher` | Diagnóstico + recomendaciones (JSON) |
+| `GET/POST/PUT/DELETE` | `/api/carrito*` | Gestión del carrito |
+| `GET/POST` | `/checkout` | Checkout y confirmación de pedido |
+| `GET` | `/mis-pedidos` | Historial y garantías |
+| `POST` | `/api/garantias` | Solicitud de garantía de tono |
+| `GET` | `/admin` | Panel de administrador |
+| `GET` | `/actuator/health` | Estado de la aplicación |
+
+## Credenciales de demostración
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@kroma.com.co` | `KromaAdmin2026!` |
+| Cliente | `camila@ejemplo.com.co` | `Cliente123!` |
+
+> Cambiar ambas credenciales antes de cualquier despliegue real.
+
+## Documentación
+
+- `docs/fase-4-desarrollo-y-pruebas.md` — codificación, POO y pruebas
+- `docs/fase-5-control-cambios-y-mantenimiento.md` — control de cambios, escalabilidad y mantenibilidad
+- `docs/diagrama-clases.md` — diagrama de clases (Mermaid y PlantUML)
+- `docs/kroma-diagrama-clases.puml` / `docs/diagrama-clases-kroma.png`
+- `CHANGELOG.md` — historial de versiones
+
+## Seguridad
+
+- Las credenciales se inyectan por variables de entorno; `.env` está excluido de git.
+- Las contraseñas se almacenan cifradas con BCrypt.
+- El acceso a `/admin` está protegido por `AdminAuthInterceptor`.

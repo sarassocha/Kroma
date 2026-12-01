@@ -1,0 +1,337 @@
+@startuml diagrama-clases-kroma
+!theme blueprint
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+title Kroma Cosmetics S.A.S. - Diagrama de Clases (MVC + POO)
+
+package "com.kroma.ecommerce.model" {
+
+  abstract class EntidadBase {
+    - id : String
+    - fechaCreacion : Instant
+    + getId() : String
+    + setId(id : String)
+    + getFechaCreacion() : Instant
+    + setFechaCreacion(fecha : Instant)
+    + {abstract} validar()
+  }
+
+  abstract class Usuario {
+    - nombre : String
+    - correo : String
+    - passwordHash : String
+    - rol : String
+    + getNombre() : String
+    + getCorreo() : String
+    + getRol() : String
+    + establecerPassword(plain : String)
+    + verificarPassword(plain : String) : boolean
+    + {abstract} getPermisos() : List<String>
+    + {abstract} getPanelRuta() : String
+    + validar()
+  }
+
+  class Cliente {
+    - cedula : String
+    - telefono : String
+    - direccion : String
+    - ciudad : String
+    - departamento : String
+    - preferenciaTono : PreferenciaTono
+    + getPermisos() : List<String>
+    + getPanelRuta() : String
+  }
+
+  class Administrador {
+    - codigoEmpleado : String
+    - area : String
+    + getPermisos() : List<String>
+    + tienePermiso(accion : String) : boolean
+    + getPanelRuta() : String
+  }
+
+  class PreferenciaTono {
+    - subtono : String
+    - tipoPiel : String
+    - tonoSugerido : String
+  }
+
+  class Producto {
+    - codigo : String
+    - nombre : String
+    - descripcionCorta : String
+    - descripcionIngredientes : String
+    - certificacionCrueltyFree : boolean
+    - libreDeAbrasivos : boolean
+    - categoria : String
+    - linea : String
+    - precio : long
+    - precioAnterior : long
+    - stock : int
+    - tipoPiel : List<String>
+    - gamaTono : String
+    - paletaTonos : List<TonoSwatch>
+    - imagenUrl : String
+    - destacado : boolean
+    - activo : boolean
+    + getDescuentoPorcentaje() : int
+    + getPaletaResumenTexto() : String
+    + descontarStock(cantidad : int) : int
+    + reponerStock(cantidad : int) : int
+    + validar()
+  }
+
+  class TonoSwatch {
+    - nombreTono : String
+    - hex : String
+    - subtono : String
+  }
+
+  class Pedido {
+    + {static} ENVIO_GRATIS_DESDE : long
+    + {static} TARIFA_NACIONAL_ESTANDAR : long
+    - numeroPedido : String
+    - clienteId : String
+    - datosCliente : DatosCliente
+    - direccionEntrega : DireccionEntrega
+    - items : List<DetallePedido>
+    - subtotalProductos : long
+    - costoEnvio : long
+    - total : long
+    - metodoPago : String
+    - estadoPago : String
+    - comprobantePago : String
+    - tipoEmpaqueSostenible : String
+    - numeroGuia : String
+    - estadoPedido : String
+    - aceptoLey1480 : boolean
+    - fechaPedido : Instant
+    - fechaEntregaEstimada : Instant
+    - fechaEntregaReal : Instant
+    + {static} generarCodigo(prefijo : String) : String
+    + {static} calcularCostoEnvio(depto : String, subtotal : long) : long
+    + calcularSubtotalProductos() : long
+    + calcularTotal() : long
+    + estaEnPlazoGarantia() : boolean
+    + validar()
+  }
+
+  class DatosCliente {
+    - nombre : String
+    - cedula : String
+    - correo : String
+    - telefono : String
+  }
+
+  class DireccionEntrega {
+    - direccion : String
+    - ciudad : String
+    - departamento : String
+    - notas : String
+  }
+
+  class DetallePedido {
+    - productoId : String
+    - codigoProducto : String
+    - nombreProducto : String
+    - tonoSeleccionado : String
+    - hexTono : String
+    - cantidad : int
+    - precioUnitario : long
+    - subtotal : long
+    + calcularSubtotal() : long
+  }
+
+  class ItemCarrito {
+    - productoId : String
+    - codigoProducto : String
+    - nombreProducto : String
+    - imagenUrl : String
+    - tonoSeleccionado : String
+    - hexTono : String
+    - precioUnitario : long
+    - cantidad : int
+    + getSubtotal() : long
+  }
+
+  class GarantiaTono {
+    + {static} PLAZO_MAXIMO_DIAS : int
+    - codigoSolicitud : String
+    - pedidoId : String
+    - numeroPedido : String
+    - clienteId : String
+    - correoCliente : String
+    - productoNombre : String
+    - tonoOriginal : String
+    - tonoSolicitado : String
+    - motivo : String
+    - estadoSolicitud : String
+    - empaqueRetorno : String
+    - fechaSolicitud : Instant
+    - fechaEntregaPedido : Instant
+    + estaDentroDePlazo() : boolean
+    + validar()
+  }
+
+  class ToneMatcherService {
+    + diagnosticarSubtono(colorVenas : String, reaccionSol : String, joyeria : String) : Diagnostico
+    + recomendarProductos(productos : List<Producto>, subtono : String, tipoPiel : String) : List<Recomendacion>
+  }
+
+  class Diagnostico {
+    + subtono : String
+    + explicacion : String
+  }
+
+  class Recomendacion {
+    - producto : Producto
+    - score : int
+    - tonoRecomendado : TonoSwatch
+    + getProducto() : Producto
+    + getScore() : int
+    + getTonoRecomendado() : TonoSwatch
+  }
+}
+
+package "com.kroma.ecommerce.model.repository" {
+  interface UsuarioRepository
+  interface ProductoRepository
+  interface PedidoRepository
+  interface GarantiaTonoRepository
+}
+
+package "com.kroma.ecommerce.controller" {
+  class BaseController {
+    + usuarioActual(session : HttpSession) : Map
+    + carritoCantidad(session : HttpSession) : int
+    + currencyHelper() : CurrencyHelper
+    # obtenerCarrito(session : HttpSession) : List<ItemCarrito>
+    # ok(data : Map) : ResponseEntity
+    # fail(mensaje : String, status : int) : ResponseEntity
+  }
+  class CatalogoController {
+    + mostrarTienda(categoria : String, tipoPiel : String, gamaTono : String, q : String, model : Model) : String
+    + listarProductosApi(categoria : String, tipoPiel : String, gamaTono : String, q : String) : ResponseEntity
+    + obtenerDetalleProducto(id : String) : ResponseEntity
+    + mostrarToneMatcher(model : Model) : String
+    + procesarToneMatcher(body : Map) : ResponseEntity
+  }
+  class AuthController {
+    + mostrarLoginCliente(error : String, model : Model) : String
+    + mostrarLoginAdmin(error : String, model : Model) : String
+    + mostrarRegistro(model : Model) : String
+    + registrarCliente(nombre : String, correo : String, password : String, model : Model) : String
+    + iniciarSesionWeb(correo : String, password : String, session : HttpSession) : String
+    + iniciarSesionApi(body : Map) : ResponseEntity
+    + cerrarSesion(session : HttpSession) : String
+  }
+  class PedidoController {
+    + verCarrito(session : HttpSession) : ResponseEntity
+    + agregarAlCarrito(body : Map, session : HttpSession) : ResponseEntity
+    + actualizarCantidad(body : Map, session : HttpSession) : ResponseEntity
+    + eliminarDelCarrito(body : Map, session : HttpSession) : ResponseEntity
+    + cotizarEnvio(departamento : String, subtotal : long) : ResponseEntity
+    + mostrarCheckout(session : HttpSession, model : Model) : String
+    + confirmarPedido(nombre : String, cedula : String, correo : String, telefono : String, direccion : String, ciudad : String, departamento : String, metodoPago : String, empaque : String, ley1480 : boolean, session : HttpSession) : String
+    + mostrarMisPedidos(correo : String, model : Model) : String
+    + solicitarGarantia(body : Map) : ResponseEntity
+  }
+  class AdminController {
+    + mostrarDashboard(ok : String, model : Model) : String
+    + agregarProductoWeb(codigo : String, nombre : String, precio : long, stock : int, categoria : String) : String
+    + editarProductoWeb(id : String, codigo : String, nombre : String, precio : long, stock : int) : String
+    + eliminarProductoWeb(id : String) : String
+    + listarHistorialComprasApi() : ResponseEntity
+    + agregarProductoApi(body : Map) : ResponseEntity
+    + editarProductoApi(id : String, body : Map) : ResponseEntity
+    + eliminarProductoApi(id : String) : ResponseEntity
+    + actualizarEstadoPedido(id : String, body : Map) : ResponseEntity
+    + actualizarEstadoGarantia(id : String, body : Map) : ResponseEntity
+  }
+  class CurrencyHelper
+}
+
+package "com.kroma.ecommerce.config" {
+  class KromaApplication {
+    + {static} main(args : String[])
+  }
+  class WebMvcConfig {
+    + addInterceptors(registry : InterceptorRegistry)
+  }
+  class AdminAuthInterceptor {
+    + preHandle(request : HttpServletRequest, response : HttpServletResponse, handler : Object) : boolean
+  }
+  class DataSeeder {
+    + run(args : String[])
+    + seedAll()
+  }
+}
+
+' ================= HERENCIA =================
+EntidadBase <|-- Usuario
+Usuario <|-- Cliente
+Usuario <|-- Administrador
+EntidadBase <|-- Producto
+EntidadBase <|-- Pedido
+EntidadBase <|-- GarantiaTono
+
+' ================= COMPOSICION / CLASES INTERNAS =================
+Cliente *-- "1" PreferenciaTono
+Producto *-- "0..*" TonoSwatch
+Pedido *-- "1" DatosCliente
+Pedido *-- "1" DireccionEntrega
+Pedido *-- "0..*" DetallePedido
+
+' ================= ASOCIACIONES DE USO =================
+DetallePedido ..> Producto : productoId
+ItemCarrito ..> Producto : productoId
+GarantiaTono ..> Pedido : pedidoId
+GarantiaTono ..> Cliente : clienteId
+Pedido ..> Cliente : clienteId
+ToneMatcherService ..> Diagnostico
+ToneMatcherService ..> Recomendacion
+Recomendacion --> Producto
+Recomendacion --> TonoSwatch
+
+' ================= REPOSITORIOS =================
+UsuarioRepository ..> Usuario
+ProductoRepository ..> Producto
+PedidoRepository ..> Pedido
+GarantiaTonoRepository ..> GarantiaTono
+
+' ================= CONTROLADORES =================
+BaseController <|-- CatalogoController
+BaseController <|-- AuthController
+BaseController <|-- PedidoController
+BaseController <|-- AdminController
+BaseController *-- CurrencyHelper
+
+CatalogoController --> ProductoRepository
+CatalogoController --> UsuarioRepository
+CatalogoController --> ToneMatcherService
+CatalogoController ..> Cliente
+
+AuthController --> UsuarioRepository
+AuthController ..> Cliente
+AuthController ..> Administrador
+
+PedidoController --> ProductoRepository
+PedidoController --> PedidoRepository
+PedidoController --> GarantiaTonoRepository
+PedidoController ..> ItemCarrito
+PedidoController ..> Pedido
+PedidoController ..> GarantiaTono
+
+AdminController --> ProductoRepository
+AdminController --> PedidoRepository
+AdminController --> GarantiaTonoRepository
+
+' ================= CONFIG =================
+WebMvcConfig --> AdminAuthInterceptor
+DataSeeder --> UsuarioRepository
+DataSeeder --> ProductoRepository
+DataSeeder --> PedidoRepository
+DataSeeder ..> Administrador
+
+@enduml

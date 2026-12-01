@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import com.kroma.ecommerce.dto.CarritoActualizarRequest;
+import com.kroma.ecommerce.dto.CarritoRequest;
 import com.kroma.ecommerce.model.DetallePedido;
 import com.kroma.ecommerce.model.GarantiaTono;
 import com.kroma.ecommerce.model.ItemCarrito;
@@ -28,6 +30,7 @@ import com.kroma.ecommerce.model.repository.PedidoRepository;
 import com.kroma.ecommerce.model.repository.ProductoRepository;
 
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 
 @Controller
 public class PedidoController extends BaseController {
@@ -58,10 +61,10 @@ public class PedidoController extends BaseController {
 
     @PostMapping("/api/carrito/agregar")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> agregarAlCarrito(@RequestBody Map<String, Object> body,
+    public ResponseEntity<Map<String, Object>> agregarAlCarrito(@Valid @RequestBody CarritoRequest body,
                                                                 HttpSession session) {
-        String productoId = String.valueOf(body.getOrDefault("productoId", ""));
-        int cantidad = Math.max(1, Integer.parseInt(String.valueOf(body.getOrDefault("cantidad", 1))));
+        String productoId = body.productoId();
+        int cantidad = Math.max(1, body.cantidad());
 
         Optional<Producto> opt = productoRepo.findById(productoId);
         if (opt.isEmpty() || !opt.get().isActivo()) {
@@ -72,8 +75,8 @@ public class PedidoController extends BaseController {
             return fail("Solo hay " + prod.getStock() + " unidades disponibles.", 400);
         }
 
-        String tonoReq = body.get("tonoSeleccionado") != null ? String.valueOf(body.get("tonoSeleccionado")) : null;
-        String hexReq = body.get("hexTono") != null ? String.valueOf(body.get("hexTono")) : null;
+        String tonoReq = body.tonoSeleccionado();
+        String hexReq = body.hexTono();
         String tonoFinal = (tonoReq != null && !tonoReq.isBlank()) ? tonoReq
                 : (!prod.getPaletaTonos().isEmpty() ? prod.getPaletaTonos().get(0).getNombreTono() : "Universal");
         String hexFinal = (hexReq != null && !hexReq.isBlank()) ? hexReq
@@ -101,11 +104,11 @@ public class PedidoController extends BaseController {
 
     @PutMapping("/api/carrito/actualizar")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> actualizarCantidad(@RequestBody Map<String, Object> body,
+    public ResponseEntity<Map<String, Object>> actualizarCantidad(@Valid @RequestBody CarritoActualizarRequest body,
                                                                   HttpSession session) {
-        String productoId = String.valueOf(body.getOrDefault("productoId", ""));
-        String tono = String.valueOf(body.getOrDefault("tonoSeleccionado", ""));
-        int cantidad = Integer.parseInt(String.valueOf(body.getOrDefault("cantidad", 1)));
+        String productoId = body.productoId();
+        String tono = body.tonoSeleccionado() != null ? body.tonoSeleccionado() : "";
+        int cantidad = body.cantidad();
 
         List<ItemCarrito> carrito = obtenerCarrito(session);
         Optional<ItemCarrito> optItem = carrito.stream()
@@ -184,21 +187,15 @@ public class PedidoController extends BaseController {
 
             List<DetallePedido> detalles = new ArrayList<>();
 
-            stockLock.lock();
-            try {
-                for (ItemCarrito item : carrito) {
-                    Producto prod = productoRepo.findById(item.getProductoId())
-                            .orElseThrow(() -> new IllegalArgumentException("El producto " + item.getNombreProducto() + " ya no existe."));
-                    prod.descontarStock(item.getCantidad());
-                    productoRepo.save(prod);
-
-                    detalles.add(new DetallePedido(prod.getId(), prod.getCodigo(), prod.getNombre(),
-                            item.getTonoSeleccionado(), item.getHexTono(), item.getCantidad(), prod.getPrecio()));
-                }
-            } finally {
-                stockLock.unlock();
+            for (ItemCarrito item : carrito) {
+                Producto prod = productoRepo.findById(item.getProductoId())
+                        .orElseThrow(() -> new IllegalArgumentException("El producto " + item.getNombreProducto() + " ya no existe."));
+                detalles.add(new DetallePedido(prod.getId(), prod.getCodigo(), prod.getNombre(),
+                        item.getTonoSeleccionado(), item.getHexTono(), item.getCantidad(), prod.getPrecio()));
             }
 
+            // Se valida el pedido ANTES de descontar stock: si la validacion falla,
+            // el inventario queda intacto (no hay descuento que revertir).
             Pedido pedido = new Pedido();
             Map<String, Object> actual = usuarioActual(session);
             if (actual != null) {
@@ -211,6 +208,19 @@ public class PedidoController extends BaseController {
             pedido.setTipoEmpaqueSostenible(tipoEmpaqueSostenible);
             pedido.setAceptoLey1480(aceptoLey1480);
             pedido.validar();
+
+            // Solo tras validar se descuenta el stock, bajo lock.
+            stockLock.lock();
+            try {
+                for (ItemCarrito item : carrito) {
+                    Producto prod = productoRepo.findById(item.getProductoId())
+                            .orElseThrow(() -> new IllegalArgumentException("El producto " + item.getNombreProducto() + " ya no existe."));
+                    prod.descontarStock(item.getCantidad());
+                    productoRepo.save(prod);
+                }
+            } finally {
+                stockLock.unlock();
+            }
 
             Pedido guardado = pedidoRepo.save(pedido);
             carrito.clear();

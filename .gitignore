@@ -1,0 +1,33 @@
+# ---- Java / Maven ----
+target/
+build/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---- Entorno y secretos ----
+.env
+.env.local
+.env.*.local
+*.env
+
+# ---- IDE ----
+.idea/
+*.iml
+.vscode/
+*.nbproject/
+nbproject/private/
+.classpath
+.project
+.settings/
+*.log
+
+# ---- Sistema operativo ----
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- Reportes de pruebas / cobertura ----
+surefire-reports/
+jacoco.exec

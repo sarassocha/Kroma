@@ -1,10 +1,12 @@
 package com.kroma.ecommerce.controller;
 
+import com.kroma.ecommerce.dto.LoginRequest;
 import com.kroma.ecommerce.model.Administrador;
 import com.kroma.ecommerce.model.Cliente;
 import com.kroma.ecommerce.model.Usuario;
 import com.kroma.ecommerce.model.repository.UsuarioRepository;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -126,11 +128,11 @@ public class AuthController extends BaseController {
 
     @PostMapping("/api/auth/login")
     @ResponseBody
-    public ResponseEntity<Map<String, Object>> iniciarSesionApi(@RequestBody Map<String, Object> body,
+    public ResponseEntity<Map<String, Object>> iniciarSesionApi(@Valid @RequestBody LoginRequest body,
                                                                 HttpSession session) {
-        String correo = String.valueOf(body.getOrDefault("correo", "")).trim();
-        String password = String.valueOf(body.getOrDefault("password", ""));
-        boolean modoAdmin = Boolean.parseBoolean(String.valueOf(body.getOrDefault("modoAdmin", "false")));
+        String correo = body.correo().trim();
+        String password = body.password();
+        boolean modoAdmin = body.modoAdmin();
 
         Optional<Usuario> opt = usuarioRepo.findByCorreoIgnoreCase(correo);
         if (opt.isEmpty() || !opt.get().verificarPassword(password)) {
