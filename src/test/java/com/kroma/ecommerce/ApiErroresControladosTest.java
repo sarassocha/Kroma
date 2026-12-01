@@ -106,12 +106,12 @@ class ApiErroresControladosTest {
     }
 
     @Test
-    @DisplayName("Garantia sobre un pedido inexistente responde 400, no 500")
-    void garantiaPedidoInexistenteResponde400() throws Exception {
+    @DisplayName("Garantia sobre un pedido inexistente responde 404 (recurso ausente)")
+    void garantiaPedidoInexistenteResponde404() throws Exception {
         mockMvc.perform(post("/api/garantias")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"pedidoId\":\"no-existe\",\"productoNombre\":\"X\"}"))
-                .andExpect(status().isBadRequest())
+                .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.ok").value(false));
     }
 

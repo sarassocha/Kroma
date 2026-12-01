@@ -5,7 +5,7 @@ package com.kroma.ecommerce.exception;
  * (stock insuficiente, la bolsa esta vacia, la solicitud no procede...).
  * El manejador global la traduce a HTTP 400 con el mensaje de la regla.
  */
-public class ReglaNegocioException extends RuntimeException {
+public class ReglaNegocioException extends IllegalArgumentException {
 
     public ReglaNegocioException(String mensaje) {
         super(mensaje);

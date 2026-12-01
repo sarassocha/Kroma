@@ -151,7 +151,7 @@ public class ProductoService {
             if (trimmed.isEmpty()) {
                 continue;
             }
-            String[] partes = trimmed.split("\|");
+            String[] partes = trimmed.split("\\|");
             String nombreTono = partes[0].trim();
             String hex = partes.length > 1 && partes[1].trim().matches("^#[0-9A-Fa-f]{6}$")
                     ? partes[1].trim()
