@@ -52,25 +52,6 @@ class MvcIntegracionTest {
     }
 
     @Test
-    void toneMatcherApiCalculaDiagnostico() throws Exception {
-        String payload = """
-                {
-                  "colorVenas": "azuladas",
-                  "reaccionSol": "se_quema",
-                  "joyeria": "plateada",
-                  "tipoPiel": "Seca"
-                }
-                """;
-        mockMvc.perform(post("/api/tone-matcher")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.ok").value(true))
-                .andExpect(jsonPath("$.diagnostico.subtono").value("Frío"))
-                .andExpect(jsonPath("$.recomendaciones", not(empty())));
-    }
-
-    @Test
     void seguridadAdminYCrudCompletoConHistorial() throws Exception {
 
         mockMvc.perform(get("/admin/api/pedidos"))
@@ -94,7 +75,6 @@ class MvcIntegracionTest {
                 .andReturn();
         MockHttpSession adminSession = (MockHttpSession) loginAdminRes.getRequest().getSession(false);
 
-        mockMvc.perform(get("/tone-matcher")).andExpect(status().isOk());
         mockMvc.perform(get("/checkout")).andExpect(status().isOk());
         mockMvc.perform(get("/auth/login")).andExpect(status().isOk());
         mockMvc.perform(get("/auth/admin-login")).andExpect(status().isOk());

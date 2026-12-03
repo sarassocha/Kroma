@@ -1,8 +1,6 @@
 package com.kroma.ecommerce.model;
 
 import jakarta.persistence.DiscriminatorValue;
-import jakarta.persistence.Embeddable;
-import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 
 import java.util.List;
@@ -16,8 +14,6 @@ public class Cliente extends Usuario {
     private String direccion = "";
     private String ciudad = "Bogotá";
     private String departamento = "Cundinamarca";
-    @Embedded
-    private PreferenciaTono preferenciaTono = new PreferenciaTono();
 
     public Cliente() {
         super();
@@ -49,14 +45,10 @@ public class Cliente extends Usuario {
     public String getDepartamento() { return departamento; }
     public void setDepartamento(String departamento) { this.departamento = departamento; }
 
-    public PreferenciaTono getPreferenciaTono() { return preferenciaTono; }
-    public void setPreferenciaTono(PreferenciaTono preferenciaTono) { this.preferenciaTono = preferenciaTono; }
-
     @Override
     public List<String> getPermisos() {
         return List.of(
                 "ver_catalogo",
-                "usar_tone_matcher",
                 "gestionar_carrito",
                 "realizar_compra",
                 "solicitar_garantia_tono",
@@ -67,30 +59,5 @@ public class Cliente extends Usuario {
     @Override
     public String getPanelRuta() {
         return "/mis-pedidos";
-    }
-
-    @Embeddable
-    public static class PreferenciaTono {
-        private String subtono = "Sin definir";
-        private String tipoPiel = "Sin definir";
-        private String tonoSugerido = "";
-
-        public PreferenciaTono() {
-        }
-
-        public PreferenciaTono(String subtono, String tipoPiel, String tonoSugerido) {
-            this.subtono = subtono;
-            this.tipoPiel = tipoPiel;
-            this.tonoSugerido = tonoSugerido;
-        }
-
-        public String getSubtono() { return subtono; }
-        public void setSubtono(String subtono) { this.subtono = subtono; }
-
-        public String getTipoPiel() { return tipoPiel; }
-        public void setTipoPiel(String tipoPiel) { this.tipoPiel = tipoPiel; }
-
-        public String getTonoSugerido() { return tonoSugerido; }
-        public void setTonoSugerido(String tonoSugerido) { this.tonoSugerido = tonoSugerido; }
     }
 }

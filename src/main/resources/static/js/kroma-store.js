@@ -113,7 +113,7 @@ const KromaStore = (() => {
                 <div class="text-center py-12 space-y-3">
                     <div class="text-4xl">🛍️</div>
                     <p class="font-bold text-gray-700">Tu bolsa Kroma está vacía</p>
-                    <p class="text-xs text-gray-500">Explora nuestros productos skin-first o prueba el Tone Matcher.</p>
+                    <p class="text-xs text-gray-500">Explora nuestros productos skin-first y elige tu tonalidad ideal.</p>
                 </div>`;
             return;
         }

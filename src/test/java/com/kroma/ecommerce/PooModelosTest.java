@@ -123,23 +123,4 @@ class PooModelosTest {
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, expirada::validar);
         assertTrue(ex.getMessage().contains("7 días"));
     }
-
-    @Test
-    void toneMatcherDiagnosticaYRecomiendaProductosRF03() {
-        ToneMatcherService service = new ToneMatcherService();
-        assertEquals("Cálido", service.diagnosticarSubtono("verdosas", "se_broncea", "dorada").subtono());
-        assertEquals("Frío", service.diagnosticarSubtono("azuladas", "se_quema", "plateada").subtono());
-
-        Producto p = new Producto();
-        p.setNombre("Base Sérum");
-        p.setStock(10);
-        p.setActivo(true);
-        p.setTipoPiel(List.of("Mixta"));
-        p.setGamaTono("Cálido");
-        p.setPaletaTonos(List.of(new Producto.TonoSwatch("03 Miel Dorada", "#C9986B", "Cálido")));
-
-        List<ToneMatcherService.Recomendacion> recs = service.recomendarProductos(List.of(p), "Cálido", "Mixta");
-        assertEquals(1, recs.size());
-        assertEquals("03 Miel Dorada", recs.get(0).getTonoRecomendado().getNombreTono());
-    }
 }

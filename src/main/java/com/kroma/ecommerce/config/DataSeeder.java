@@ -61,7 +61,6 @@ public class DataSeeder implements CommandLineRunner {
                             "Cundinamarca"
                     );
                     c.establecerPassword("Cliente123!");
-                    c.setPreferenciaTono(new Cliente.PreferenciaTono("Neutro", "Mixta", "02 Arena Nude"));
                     c.validar();
                     return usuarioRepo.save(c);
                 });

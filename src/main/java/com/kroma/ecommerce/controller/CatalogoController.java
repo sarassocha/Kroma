@@ -1,12 +1,7 @@
 package com.kroma.ecommerce.controller;
 
-import com.kroma.ecommerce.model.Cliente;
 import com.kroma.ecommerce.model.Producto;
-import com.kroma.ecommerce.model.ToneMatcherService;
-import com.kroma.ecommerce.model.Usuario;
 import com.kroma.ecommerce.model.repository.ProductoRepository;
-import com.kroma.ecommerce.model.repository.UsuarioRepository;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -20,15 +15,9 @@ import java.util.Optional;
 public class CatalogoController extends BaseController {
 
     private final ProductoRepository productoRepo;
-    private final UsuarioRepository usuarioRepo;
-    private final ToneMatcherService toneMatcherService;
 
-    public CatalogoController(ProductoRepository productoRepo,
-                              UsuarioRepository usuarioRepo,
-                              ToneMatcherService toneMatcherService) {
+    public CatalogoController(ProductoRepository productoRepo) {
         this.productoRepo = productoRepo;
-        this.usuarioRepo = usuarioRepo;
-        this.toneMatcherService = toneMatcherService;
     }
 
     @GetMapping("/")
@@ -68,46 +57,6 @@ public class CatalogoController extends BaseController {
         Optional<Producto> prod = productoRepo.findById(id);
         return prod.map(producto -> ok(Map.of("producto", producto)))
                 .orElseGet(() -> fail("Producto no encontrado.", 404));
-    }
-
-    @GetMapping("/tone-matcher")
-    public String mostrarToneMatcher(Model model) {
-        model.addAttribute("titulo", "Tone Matcher Interactivo | Kroma Cosmetics");
-        return "client/tone-matcher";
-    }
-
-    @PostMapping("/api/tone-matcher")
-    @ResponseBody
-    public ResponseEntity<Map<String, Object>> procesarToneMatcher(@RequestBody Map<String, String> body,
-                                                                   HttpSession session) {
-        String colorVenas = body.getOrDefault("colorVenas", "azuladas");
-        String reaccionSol = body.getOrDefault("reaccionSol", "se_quema");
-        String joyeria = body.getOrDefault("joyeria", "plateada");
-        String tipoPiel = body.getOrDefault("tipoPiel", "Mixta");
-
-        ToneMatcherService.Diagnostico diagnostico =
-                toneMatcherService.diagnosticarSubtono(colorVenas, reaccionSol, joyeria);
-        List<Producto> activos = productoRepo.findByActivoTrueOrderByDestacadoDescFechaCreacionDesc();
-        List<ToneMatcherService.Recomendacion> recomendaciones =
-                toneMatcherService.recomendarProductos(activos, diagnostico.subtono(), tipoPiel);
-
-        Map<String, Object> actual = usuarioActual(session);
-        if (actual != null && "cliente".equals(actual.get("rol"))) {
-            String id = String.valueOf(actual.get("id"));
-            usuarioRepo.findById(id).ifPresent(u -> {
-                if (u instanceof Cliente cliente) {
-                    String tonoSug = recomendaciones.isEmpty() ? "" : recomendaciones.get(0).getTonoRecomendado().getNombreTono();
-                    cliente.setPreferenciaTono(new Cliente.PreferenciaTono(diagnostico.subtono(), tipoPiel, tonoSug));
-                    usuarioRepo.save(cliente);
-                }
-            });
-        }
-
-        return ok(Map.of(
-                "diagnostico", diagnostico,
-                "tipoPiel", tipoPiel,
-                "recomendaciones", recomendaciones
-        ));
     }
 
     private List<Producto> filtrarProductos(String categoria, String tipoPiel, String gamaTono, String q) {
