@@ -9,7 +9,7 @@
     <!-- Cabecera Admin -->
     <div class="flex flex-wrap items-center justify-between gap-4 bg-kromaDark text-white rounded-3xl p-6 shadow-lg">
         <div>
-            <span class="text-[11px] uppercase tracking-widest text-pink-300 font-bold">Panel Administrativo Exclusivo • RU03</span>
+            <span class="text-[11px] uppercase tracking-widest text-pink-300 font-bold">Panel Administrativo Exclusivo</span>
             <h1 class="text-2xl sm:text-3xl font-extrabold mt-1">Gestión de Catálogo y Ventas Kroma</h1>
             <p class="text-xs text-gray-300 mt-1">Sesión activa: <span th:text="${usuarioActual.nombre + ' (' + usuarioActual.correo + ')'}"></span></p>
         </div>
@@ -52,7 +52,7 @@
     <div class="bg-white border border-pink-100 rounded-3xl p-6 shadow-sm space-y-4">
         <div>
             <h2 class="text-lg font-extrabold text-kromaDark">Catálogo de Productos (MongoDB)</h2>
-            <p class="text-xs text-gray-500">Agrega, edita especificaciones técnicas (RD02 Cruelty-Free) o elimina productos del inventario.</p>
+            <p class="text-xs text-gray-500">Agrega, edita especificaciones técnicas (Cruelty-Free) o elimina productos del inventario.</p>
         </div>
 
         <div class="overflow-x-auto">
@@ -232,7 +232,7 @@
                 <input type="text" name="descripcionCorta" id="admDescCorta" required class="w-full rounded-xl border border-pink-200 px-3 py-2">
             </div>
             <div class="sm:col-span-2">
-                <label class="font-bold text-gray-700 block mb-1">Ingredientes Skin-First (Validación RD02 no abrasivos) *</label>
+                <label class="font-bold text-gray-700 block mb-1">Ingredientes Skin-First (sin abrasivos) *</label>
                 <textarea name="descripcionIngredientes" id="admIngredientes" rows="2" required class="w-full rounded-xl border border-pink-200 px-3 py-2"></textarea>
             </div>
             <div>
@@ -273,7 +273,7 @@
             <div class="sm:col-span-2 flex flex-wrap gap-4 items-center pt-1">
                 <label class="inline-flex items-center gap-2 font-bold text-emerald-700">
                     <input type="checkbox" name="certificacionCrueltyFree" id="admCruelty" value="true" checked class="accent-pink-600">
-                    Certificación Cruelty-Free (RD02)
+                    Certificación Cruelty-Free
                 </label>
                 <label class="inline-flex items-center gap-2 font-bold text-kromaDark">
                     <input type="checkbox" name="destacado" id="admDestacado" value="true" class="accent-pink-600">

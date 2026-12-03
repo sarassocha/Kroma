@@ -53,7 +53,7 @@ class PooModelosTest {
         invalido.setStock(10);
 
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, invalido::validar);
-        assertTrue(ex.getMessage().contains("RD02"));
+        assertTrue(ex.getMessage().contains("Cruelty-Free"));
 
         Producto valido = new Producto();
         valido.setCodigo("KRM-OK");

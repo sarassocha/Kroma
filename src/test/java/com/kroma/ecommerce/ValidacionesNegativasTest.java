@@ -52,7 +52,7 @@ class ValidacionesNegativasTest {
     }
 
     @Test
-    @DisplayName("Producto rechaza ingrediente prohibido (RD02)")
+    @DisplayName("Producto rechaza ingrediente prohibido")
     void productoRechazaIngredienteProhibido() {
         Producto p = productoValido();
         p.setDescripcionIngredientes("Formula con parabenos y Vitamina E.");
@@ -93,21 +93,21 @@ class ValidacionesNegativasTest {
     }
 
     @Test
-    @DisplayName("Pedido rechaza no aceptar la Ley 1480 (RD01)")
+    @DisplayName("Pedido rechaza no aceptar la Ley 1480")
     void pedidoRechazaLey1480NoAceptada() {
         Pedido pedido = pedidoConUnItem();
         pedido.setAceptoLey1480(false);
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, pedido::validar);
-        assertTrue(ex.getMessage().contains("RD01"));
+        assertTrue(ex.getMessage().contains("Ley 1480"));
     }
 
     @Test
-    @DisplayName("Pedido rechaza empaque sostenible vacio (RF07)")
+    @DisplayName("Pedido rechaza empaque sostenible vacio")
     void pedidoRechazaEmpaqueVacio() {
         Pedido pedido = pedidoConUnItem();
         pedido.setTipoEmpaqueSostenible("");
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, pedido::validar);
-        assertTrue(ex.getMessage().contains("RF07"));
+        assertTrue(ex.getMessage().contains("empaque"));
     }
 
     @Test

@@ -1,5 +1,25 @@
 package com.kroma.ecommerce.controller;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
 import com.kroma.ecommerce.dto.ProductoForm;
 import com.kroma.ecommerce.model.GarantiaTono;
 import com.kroma.ecommerce.model.Pedido;
@@ -7,15 +27,6 @@ import com.kroma.ecommerce.model.Producto;
 import com.kroma.ecommerce.service.GarantiaService;
 import com.kroma.ecommerce.service.PedidoService;
 import com.kroma.ecommerce.service.ProductoService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Map;
 
 @Controller
 @RequestMapping("/admin")
@@ -55,8 +66,6 @@ public class AdminController extends BaseController {
         return "admin/dashboard";
     }
 
-    // ------------------------------------------------ formularios web (MVC)
-
     @PostMapping("/productos")
     public String agregarProductoWeb(@ModelAttribute ProductoForm form) {
         try {
@@ -87,7 +96,6 @@ public class AdminController extends BaseController {
         }
     }
 
-    // ------------------------------------------------------------ API REST
 
     @GetMapping("/api/pedidos")
     @ResponseBody

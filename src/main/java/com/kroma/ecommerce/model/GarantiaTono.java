@@ -63,7 +63,7 @@ public class GarantiaTono extends EntidadBase {
             errores.add("Describe el motivo del cambio (mínimo 6 caracteres).");
         }
         if (!estaDentroDePlazo()) {
-            errores.add("RF06: El plazo máximo de " + PLAZO_MAXIMO_DIAS + " días para Garantía de Tono ha expirado.");
+            errores.add("El plazo máximo de " + PLAZO_MAXIMO_DIAS + " días para Garantía de Tono ha expirado.");
         }
         if (!errores.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", errores));

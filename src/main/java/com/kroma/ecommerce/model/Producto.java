@@ -138,13 +138,13 @@ public class Producto extends EntidadBase {
             errores.add("La descripción de ingredientes skin-first es obligatoria.");
         }
         if (!certificacionCrueltyFree || !libreDeAbrasivos) {
-            errores.add("RD02: Todo producto Kroma requiere certificación Cruelty-Free y fórmula libre de abrasivos.");
+            errores.add("Todo producto Kroma requiere certificación Cruelty-Free y fórmula libre de abrasivos.");
         }
         if (descripcionIngredientes != null) {
             String lower = descripcionIngredientes.toLowerCase();
             for (String prohibido : INGREDIENTES_PROHIBIDOS) {
                 if (lower.contains(prohibido)) {
-                    errores.add("RD02: Ingrediente prohibido detectado (" + prohibido + ").");
+                    errores.add("Ingrediente prohibido detectado (" + prohibido + ").");
                 }
             }
         }

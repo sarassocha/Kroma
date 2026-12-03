@@ -112,10 +112,10 @@ public class Pedido extends EntidadBase {
             errores.add("El carrito debe tener al menos un producto.");
         }
         if (!aceptoLey1480) {
-            errores.add("RD01: Debes aceptar los términos del Estatuto del Consumidor (Ley 1480 de 2011).");
+            errores.add("Debes aceptar los términos del Estatuto del Consumidor (Ley 1480 de 2011).");
         }
         if (isBlank(tipoEmpaqueSostenible)) {
-            errores.add("RF07: Debes seleccionar un tipo de empaque sostenible.");
+            errores.add("Debes seleccionar un tipo de empaque sostenible.");
         }
         if (!errores.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", errores));

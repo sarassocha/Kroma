@@ -1,33 +1,67 @@
 package com.kroma.ecommerce.config;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
+import java.io.IOException;
+import java.util.Map;
+
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import java.util.Map;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 @Component
 public class AdminAuthInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-        HttpSession session = request.getSession(false);
-        Object usuarioObj = session != null ? session.getAttribute("usuarioActual") : null;
-
-        if (usuarioObj instanceof Map<?, ?> usuario && "admin".equals(usuario.get("rol"))) {
+        if (esUsuarioAdministrador(request)) {
             return true;
         }
 
-        if (request.getRequestURI().startsWith("/admin/api/")) {
-            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"ok\":false,\"mensaje\":\"Acceso restringido. Se requieren credenciales especiales de Administrador.\"}");
+        if (esRutaDeApiAdmin(request)) {
+            responderAccesoDenegadoJson(response);
             return false;
         }
 
-        response.sendRedirect("/auth/admin-login?error=acceso_restringido");
+        redirigirALoginDeAdmin(response);
         return false;
+    }
+
+    private boolean esUsuarioAdministrador(HttpServletRequest request) {
+        HttpSession sesion = request.getSession(false);
+        if (sesion == null) {
+            return false;
+        }
+
+        Object usuarioActual = sesion.getAttribute("usuarioActual");
+        if (!(usuarioActual instanceof Map<?, ?> datosUsuario)) {
+            return false;
+        }
+
+        Object rol = datosUsuario.get("rol");
+        return "admin".equals(rol);
+    }
+
+    private boolean esRutaDeApiAdmin(HttpServletRequest request) {
+        String ruta = request.getRequestURI();
+        return ruta.startsWith("/admin/api/");
+    }
+
+    private void responderAccesoDenegadoJson(HttpServletResponse response) throws IOException {
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN); // 403 Prohibido
+        response.setContentType("application/json;charset=UTF-8");
+
+        String mensajeJson = """
+                {
+                  "ok": false,
+                  "mensaje": "Acceso restringido. Se requieren credenciales especiales de Administrador."
+                }
+                """;
+        response.getWriter().write(mensajeJson);
+    }
+
+    private void redirigirALoginDeAdmin(HttpServletResponse response) throws IOException {
+        response.sendRedirect("/auth/admin-login?error=acceso_restringido");
     }
 }

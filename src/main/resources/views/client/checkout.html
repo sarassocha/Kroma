@@ -18,12 +18,12 @@
 
         <div class="grid sm:grid-cols-2 gap-4 bg-pink-50/50 p-4 rounded-2xl border border-pink-100 text-xs">
             <div>
-                <p class="font-bold text-gray-500 uppercase">Empaque Sostenible (RF07)</p>
+                <p class="font-bold text-gray-500 uppercase">Empaque Sostenible</p>
                 <p class="font-extrabold text-emerald-700 mt-1" th:text="'🌱 ' + ${pedidoConfirmado.tipoEmpaqueSostenible}"></p>
                 <p class="text-gray-600 mt-1" th:text="'Supervisor: ' + ${pedidoConfirmado.supervisorEmpaque}"></p>
             </div>
             <div>
-                <p class="font-bold text-gray-500 uppercase">Guía Logística Nacional (RD03)</p>
+                <p class="font-bold text-gray-500 uppercase">Guía Logística Nacional</p>
                 <p class="font-extrabold text-kromaDark mt-1" th:text="'📦 ' + ${pedidoConfirmado.numeroGuia}"></p>
                 <p class="text-gray-600 mt-1" th:text="${pedidoConfirmado.direccionEntrega.ciudad} + ', ' + ${pedidoConfirmado.direccionEntrega.departamento}"></p>
             </div>
@@ -107,7 +107,7 @@
                 </div>
 
                 <div class="bg-white border border-pink-100 rounded-3xl p-6 space-y-3 shadow-sm">
-                    <h2 class="font-extrabold text-base text-kromaDark">2. Elige tu empaque sostenible (RF07)</h2>
+                    <h2 class="font-extrabold text-base text-kromaDark">2. Elige tu empaque sostenible</h2>
                     <div class="grid sm:grid-cols-3 gap-3 text-xs">
                         <label class="p-3.5 rounded-2xl border-2 border-pink-200 bg-pink-50/30 cursor-pointer">
                             <input type="radio" name="tipoEmpaqueSostenible" value="Caja Biodegradable Bagazo de Caña" checked class="accent-pink-600 mb-2">
