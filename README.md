@@ -2,7 +2,7 @@
 
 Plataforma E-commerce en **Java 21 (Spring Boot 3.4.3 + Web MVC + Thymeleaf + Spring Data JPA + MySQL)** para **Kroma Cosmetics S.A.S.** (*skin-first* y *cruelty-free*).
 
-Incluye catálogo con filtros, carrito, checkout con Ley 1480, historial de pedidos, garantía de tono y panel de administrador con CRUD de productos.
+Incluye catálogo con filtros, carrito, checkout con Ley 1480, historial de pedidos y panel de administrador con CRUD de productos.
 
 ## Requisitos
 
@@ -92,8 +92,7 @@ La integración continua (`.github/workflows/ci.yml`) ejecuta `./mvnw -B verify`
 | `GET` | `/` | Catálogo con filtros |
 | `GET/POST/PUT/DELETE` | `/api/carrito*` | Gestión del carrito |
 | `GET/POST` | `/checkout` | Checkout y confirmación de pedido |
-| `GET` | `/mis-pedidos` | Historial y garantías |
-| `POST` | `/api/garantias` | Solicitud de garantía de tono |
+| `GET` | `/mis-pedidos` | Historial de pedidos |
 | `GET` | `/admin` | Panel de administrador |
 | `GET` | `/actuator/health` | Estado de la aplicación |
 

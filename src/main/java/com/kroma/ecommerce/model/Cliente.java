@@ -51,7 +51,6 @@ public class Cliente extends Usuario {
                 "ver_catalogo",
                 "gestionar_carrito",
                 "realizar_compra",
-                "solicitar_garantia_tono",
                 "ver_mis_pedidos"
         );
     }

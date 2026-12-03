@@ -42,7 +42,7 @@ public class DataSeeder implements CommandLineRunner {
                     "Valentina Rojas (Admin Kroma)",
                     adminEmail,
                     "ADM-KRM-001",
-                    "Marketing, Operaciones y Garantías"
+                    "Marketing y Operaciones"
             );
             admin.establecerPassword(adminPassword);
             admin.validar();

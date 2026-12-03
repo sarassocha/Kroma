@@ -19,9 +19,7 @@ import com.kroma.ecommerce.dto.CarritoActualizarRequest;
 import com.kroma.ecommerce.dto.CarritoRequest;
 import com.kroma.ecommerce.dto.CheckoutForm;
 import com.kroma.ecommerce.service.CarritoService;
-import com.kroma.ecommerce.service.GarantiaService;
 import com.kroma.ecommerce.service.PedidoService;
-import com.kroma.ecommerce.model.GarantiaTono;
 import com.kroma.ecommerce.model.ItemCarrito;
 import com.kroma.ecommerce.model.Pedido;
 
@@ -38,14 +36,11 @@ public class PedidoController extends BaseController {
 
     private final CarritoService carritoService;
     private final PedidoService pedidoService;
-    private final GarantiaService garantiaService;
 
     public PedidoController(CarritoService carritoService,
-                            PedidoService pedidoService,
-                            GarantiaService garantiaService) {
+                            PedidoService pedidoService) {
         this.carritoService = carritoService;
         this.pedidoService = pedidoService;
-        this.garantiaService = garantiaService;
     }
 
     @GetMapping("/api/carrito")
@@ -149,42 +144,19 @@ public class PedidoController extends BaseController {
                         ? session.getAttribute("ultimoCorreoPedido") : ""));
 
         List<Pedido> pedidos = List.of();
-        List<GarantiaTono> garantias = List.of();
 
         if (actual != null && "cliente".equals(actual.get("rol"))) {
             String uid = String.valueOf(actual.get("id"));
             String ucorreo = String.valueOf(actual.get("correo"));
             pedidos = pedidoService.pedidosDeCliente(uid, ucorreo);
-            garantias = garantiaService.solicitudesDeCliente(uid, ucorreo);
         } else if (!correoConsulta.isBlank()) {
             pedidos = pedidoService.pedidosPorCorreo(correoConsulta);
-            garantias = garantiaService.solicitudesPorCorreo(correoConsulta);
         }
 
-        model.addAttribute("titulo", "Mis Pedidos y Garantía de Tono | Kroma Cosmetics");
+        model.addAttribute("titulo", "Mis Pedidos | Kroma Cosmetics");
         model.addAttribute("pedidos", pedidos);
-        model.addAttribute("garantias", garantias);
         model.addAttribute("correoConsulta", correoConsulta);
         return "client/mis-pedidos";
-    }
-
-    @PostMapping("/api/garantias")
-    @ResponseBody
-    public ResponseEntity<Map<String, Object>> solicitarGarantia(@RequestBody Map<String, String> body,
-                                                                 HttpSession session) {
-        Map<String, Object> actual = usuarioActual(session);
-        String clienteId = actual != null ? String.valueOf(actual.get("id")) : null;
-
-        GarantiaTono guardada = garantiaService.radicar(
-                body.get("pedidoId"), clienteId,
-                body.get("productoNombre"), body.get("tonoOriginal"),
-                body.get("tonoSolicitado"), body.get("motivo"));
-
-        return ResponseEntity.status(201).body(Map.of(
-                "ok", true,
-                "mensaje", "Solicitud " + guardada.getCodigoSolicitud() + " radicada dentro del plazo de 7 días.",
-                "garantia", guardada
-        ));
     }
 
     private long subtotalCarrito(List<ItemCarrito> carrito) {

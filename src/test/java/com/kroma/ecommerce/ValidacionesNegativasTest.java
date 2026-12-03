@@ -133,16 +133,6 @@ class ValidacionesNegativasTest {
         assertEquals(Pedido.TARIFA_NACIONAL_ESTANDAR, Pedido.calcularCostoEnvio("Amazonas", 100_000L));
     }
 
-    @Test
-    @DisplayName("Plazo de garantia expira a los 8 dias")
-    void plazoGarantiaExpira() {
-        Pedido pedido = new Pedido();
-        Instant entrega = Instant.parse("2026-01-01T00:00:00Z");
-        pedido.setFechaEntregaReal(entrega);
-        assertTrue(pedido.estaEnPlazoGarantia(entrega.plusSeconds(6 * 24 * 3600)), "A los 6 dias debe estar en plazo.");
-        assertFalse(pedido.estaEnPlazoGarantia(entrega.plusSeconds(8 * 24 * 3600)), "A los 8 dias debe estar fuera de plazo.");
-    }
-
     // ---------- Concurrencia sobre el stock ----------
 
     @Test

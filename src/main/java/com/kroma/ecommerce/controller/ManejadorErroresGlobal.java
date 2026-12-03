@@ -40,7 +40,7 @@ public class ManejadorErroresGlobal {
         return respuesta(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
-    /** Regla de negocio incumplida (stock, plazo de garantia...): 400. */
+    /** Regla de negocio incumplida (stock insuficiente, etc.): 400. */
     @ExceptionHandler(ReglaNegocioException.class)
     public ResponseEntity<Map<String, Object>> manejarReglaNegocio(ReglaNegocioException ex) {
         return respuesta(HttpStatus.BAD_REQUEST, ex.getMessage());

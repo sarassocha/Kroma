@@ -10,7 +10,7 @@ import java.util.List;
 public class Administrador extends Usuario {
 
     private String codigoEmpleado = "ADM-KRM-001";
-    private String area = "Marketing, Operaciones y Garantías";
+    private String area = "Marketing y Operaciones";
 
     public Administrador() {
         super();
@@ -37,8 +37,7 @@ public class Administrador extends Usuario {
                 "editar_producto",
                 "eliminar_producto",
                 "ver_historial_compras",
-                "gestionar_pedidos",
-                "gestionar_garantias"
+                "gestionar_pedidos"
         );
     }
 

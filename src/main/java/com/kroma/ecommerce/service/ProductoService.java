@@ -162,17 +162,6 @@ public class ProductoService {
         return lista;
     }
 
-    /** Metricas del dashboard administrativo. */
-    public Map<String, Object> metricas(List<com.kroma.ecommerce.model.Pedido> pedidos,
-                                        List<com.kroma.ecommerce.model.GarantiaTono> garantias) {
-        Map<String, Object> m = new HashMap<>();
-        m.put("ingresosTotales", pedidos.stream().mapToLong(com.kroma.ecommerce.model.Pedido::getTotal).sum());
-        m.put("stockBajo", contarStockBajo(10));
-        m.put("garantiasPendientes", garantias.stream()
-                .filter(g -> "Pendiente".equals(g.getEstadoSolicitud())).count());
-        return m;
-    }
-
     /**
      * Campos editables de un producto tal como llegan del formulario web.
      * Evita el metodo con 15 parametros que tenia el controlador.

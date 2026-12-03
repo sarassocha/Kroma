@@ -87,16 +87,6 @@ public class Pedido extends EntidadBase {
         return this.total;
     }
 
-    public boolean estaEnPlazoGarantia() {
-        return estaEnPlazoGarantia(Instant.now());
-    }
-
-    public boolean estaEnPlazoGarantia(Instant fechaActual) {
-        Instant referencia = fechaEntregaReal != null ? fechaEntregaReal : fechaPedido;
-        long horas = Duration.between(referencia, fechaActual).toHours();
-        return horas >= 0 && horas <= 7 * 24L;
-    }
-
     @Override
     public void validar() {
         List<String> errores = new ArrayList<>();

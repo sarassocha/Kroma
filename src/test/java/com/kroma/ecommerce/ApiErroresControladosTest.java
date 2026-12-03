@@ -106,16 +106,6 @@ class ApiErroresControladosTest {
     }
 
     @Test
-    @DisplayName("Garantia sobre un pedido inexistente responde 404 (recurso ausente)")
-    void garantiaPedidoInexistenteResponde404() throws Exception {
-        mockMvc.perform(post("/api/garantias")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"pedidoId\":\"no-existe\",\"productoNombre\":\"X\"}"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.ok").value(false));
-    }
-
-    @Test
     @DisplayName("Admin sin sesion responde 403 en la API")
     void adminSinSesionResponde403() throws Exception {
         mockMvc.perform(get("/admin/api/pedidos"))

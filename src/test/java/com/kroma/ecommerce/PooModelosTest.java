@@ -96,31 +96,4 @@ class PooModelosTest {
         assertEquals(67800, pedidoSinLey.getTotal());
         assertEquals(0, Pedido.calcularCostoEnvio("Antioquia", 150000));
     }
-
-    @Test
-    void garantiaTonoValidaPlazoMaximoDe7DiasRF06() {
-        GarantiaTono vigente = new GarantiaTono();
-        vigente.setPedidoId("ped-1");
-        vigente.setNumeroPedido("KRM-104820");
-        vigente.setCorreoCliente("camila@ejemplo.com.co");
-        vigente.setProductoNombre("Base Sérum");
-        vigente.setTonoOriginal("01 Porcelana");
-        vigente.setTonoSolicitado("02 Arena Nude");
-        vigente.setMotivo("El tono quedó muy claro bajo luz natural.");
-        vigente.setFechaEntregaPedido(Instant.now().minus(Duration.ofDays(3)));
-        assertDoesNotThrow(vigente::validar);
-
-        GarantiaTono expirada = new GarantiaTono();
-        expirada.setPedidoId("ped-1");
-        expirada.setNumeroPedido("KRM-104820");
-        expirada.setCorreoCliente("camila@ejemplo.com.co");
-        expirada.setProductoNombre("Base Sérum");
-        expirada.setTonoOriginal("01 Porcelana");
-        expirada.setTonoSolicitado("02 Arena Nude");
-        expirada.setMotivo("Cambio fuera de plazo.");
-        expirada.setFechaEntregaPedido(Instant.now().minus(Duration.ofDays(10)));
-
-        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, expirada::validar);
-        assertTrue(ex.getMessage().contains("7 días"));
-    }
 }

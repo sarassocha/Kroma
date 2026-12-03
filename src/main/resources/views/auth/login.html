@@ -12,7 +12,7 @@
                   th:text="${modoAdmin} ? '🔐 Acceso Exclusivo Administrador' : '✨ Bienvenida a Kroma'"
                   class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider"></span>
             <h1 class="text-2xl font-extrabold text-kromaDark" th:text="${modoAdmin} ? 'Portal Administrativo Kroma' : 'Iniciar Sesión'"></h1>
-            <p class="text-xs text-gray-500" th:text="${modoAdmin} ? 'Ingresa tus credenciales especiales para gestionar productos e historial de compras.' : 'Accede a tus pedidos, preferencias de tono y garantías.'"></p>
+            <p class="text-xs text-gray-500" th:text="${modoAdmin} ? 'Ingresa tus credenciales especiales para gestionar productos e historial de compras.' : 'Accede a tu cuenta y consulta el historial de tus pedidos.'"></p>
         </div>
 
         <div th:if="${error != null}" class="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700 font-semibold" th:text="'⚠️ ' + ${error}"></div>

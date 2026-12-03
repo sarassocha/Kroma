@@ -132,7 +132,7 @@ public class PedidoService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Pedido no encontrado."));
         pedido.setEstadoPedido(nuevoEstado);
         if ("Entregado".equals(nuevoEstado)) {
-            pedido.setFechaEntregaReal(GarantiaService.ahora());
+            pedido.setFechaEntregaReal(java.time.Instant.now());
         }
         return pedidoRepo.save(pedido);
     }

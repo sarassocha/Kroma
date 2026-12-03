@@ -21,10 +21,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.kroma.ecommerce.dto.ProductoForm;
-import com.kroma.ecommerce.model.GarantiaTono;
 import com.kroma.ecommerce.model.Pedido;
 import com.kroma.ecommerce.model.Producto;
-import com.kroma.ecommerce.service.GarantiaService;
 import com.kroma.ecommerce.service.PedidoService;
 import com.kroma.ecommerce.service.ProductoService;
 
@@ -34,14 +32,11 @@ public class AdminController extends BaseController {
 
     private final ProductoService productoService;
     private final PedidoService pedidoService;
-    private final GarantiaService garantiaService;
 
     public AdminController(ProductoService productoService,
-                           PedidoService pedidoService,
-                           GarantiaService garantiaService) {
+                           PedidoService pedidoService) {
         this.productoService = productoService;
         this.pedidoService = pedidoService;
-        this.garantiaService = garantiaService;
     }
 
     @GetMapping
@@ -50,17 +45,14 @@ public class AdminController extends BaseController {
                                    Model model) {
         List<Producto> productos = productoService.todos();
         List<Pedido> pedidos = pedidoService.todos();
-        List<GarantiaTono> garantias = garantiaService.todas();
 
         model.addAttribute("titulo", "Panel Administrativo | Kroma Cosmetics S.A.S.");
         model.addAttribute("productos", productos);
         model.addAttribute("pedidos", pedidos);
-        model.addAttribute("garantias", garantias);
         model.addAttribute("totalProductos", productos.size());
         model.addAttribute("totalPedidos", pedidos.size());
         model.addAttribute("ingresosTotales", pedidoService.ingresosTotales());
         model.addAttribute("stockBajo", productoService.contarStockBajo(10));
-        model.addAttribute("garantiasPendientes", garantiaService.contarPendientes());
         model.addAttribute("flashOk", ok);
         model.addAttribute("flashError", error);
         return "admin/dashboard";
@@ -136,14 +128,6 @@ public class AdminController extends BaseController {
                                                                       @RequestBody Map<String, String> body) {
         Pedido pedido = pedidoService.cambiarEstado(id, body.get("estadoPedido"));
         return ok(Map.of("pedido", pedido));
-    }
-
-    @PatchMapping("/api/garantias/{id}/estado")
-    @ResponseBody
-    public ResponseEntity<Map<String, Object>> actualizarEstadoGarantia(@PathVariable String id,
-                                                                        @RequestBody Map<String, String> body) {
-        GarantiaTono g = garantiaService.cambiarEstado(id, body.get("estadoSolicitud"));
-        return ok(Map.of("garantia", g));
     }
 
     private String encode(String text) {

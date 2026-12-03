@@ -29,7 +29,6 @@ import com.kroma.ecommerce.model.Producto;
 import com.kroma.ecommerce.model.repository.PedidoRepository;
 import com.kroma.ecommerce.model.repository.ProductoRepository;
 import com.kroma.ecommerce.service.CarritoService;
-import com.kroma.ecommerce.service.GarantiaService;
 import com.kroma.ecommerce.service.PedidoService;
 import com.kroma.ecommerce.service.ProductoService;
 
@@ -55,7 +54,6 @@ class ServiciosRefactorTest {
     @Autowired private CarritoService carritoService;
     @Autowired private PedidoService pedidoService;
     @Autowired private ProductoService productoService;
-    @Autowired private GarantiaService garantiaService;
     @Autowired private ProductoRepository productoRepo;
     @Autowired private PedidoRepository pedidoRepo;
     @Autowired private MockMvc mockMvc;
@@ -179,15 +177,6 @@ class ServiciosRefactorTest {
         Pedido pedido = pedidoService.todos().get(0);
         Pedido actualizado = pedidoService.cambiarEstado(pedido.getId(), "Entregado");
         assertThat(actualizado.getFechaEntregaReal()).isNotNull();
-    }
-
-    // -------------------------------------------------- GarantiaService
-
-    @Test
-    @DisplayName("GarantiaService rechaza un pedido inexistente")
-    void garantiaPedidoInexistente() {
-        assertThatThrownBy(() -> garantiaService.radicar("no-existe", null, "X", null, null, null))
-                .isInstanceOf(RecursoNoEncontradoException.class);
     }
 
     // ------------------------------------------- flujo HTTP completo

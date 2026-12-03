@@ -25,7 +25,7 @@
     <div th:if="${flashError != null}" class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold" th:text="'⚠️ ' + ${flashError}"></div>
 
     <!-- KPIs -->
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-pink-50/60 border border-pink-100 rounded-2xl p-4">
             <p class="text-[11px] font-bold uppercase text-gray-500">Productos</p>
             <p class="text-2xl font-extrabold text-kromaDark mt-1" th:text="${totalProductos}">0</p>
@@ -37,10 +37,6 @@
         <div class="bg-pink-50/60 border border-pink-100 rounded-2xl p-4">
             <p class="text-[11px] font-bold uppercase text-gray-500">Ingresos Totales</p>
             <p class="text-xl font-extrabold text-kromaPink mt-1" th:text="${currencyHelper.cop(ingresosTotales)}">$0</p>
-        </div>
-        <div class="bg-pink-50/60 border border-pink-100 rounded-2xl p-4">
-            <p class="text-[11px] font-bold uppercase text-gray-500">Garantías Pendientes</p>
-            <p class="text-2xl font-extrabold text-amber-600 mt-1" th:text="${garantiasPendientes}">0</p>
         </div>
         <div class="bg-pink-50/60 border border-pink-100 rounded-2xl p-4">
             <p class="text-[11px] font-bold uppercase text-gray-500">Stock Bajo (≤10)</p>
@@ -180,23 +176,6 @@
         </div>
     </div>
 
-    <!-- Sección 3: Garantías de Tono -->
-    <div th:if="${!#lists.isEmpty(garantias)}" class="bg-white border border-pink-100 rounded-3xl p-6 shadow-sm space-y-4">
-        <h2 class="text-lg font-extrabold text-kromaDark">Solicitudes de Garantía de Tono (7 Días)</h2>
-        <div class="grid md:grid-cols-2 gap-4">
-            <div th:each="g : ${garantias}" class="p-4 rounded-2xl border border-pink-100 bg-pink-50/30 text-xs flex justify-between items-start gap-3">
-                <div class="space-y-1">
-                    <p class="font-extrabold text-kromaDark" th:text="${g.codigoSolicitud + ' • Pedido ' + g.numeroPedido}"></p>
-                    <p><strong th:text="${g.productoNombre}"></strong> (<span th:text="${g.tonoOriginal}"></span> → <span class="text-kromaPink font-bold" th:text="${g.tonoSolicitado}"></span>)</p>
-                    <p class="text-gray-600" th:text="${g.motivo}"></p>
-                </div>
-                <select th:data-id="${g.id}" onchange="actualizarEstadoGarantia(this.dataset.id, this.value)" class="rounded-xl border border-pink-200 px-2.5 py-1.5 font-bold bg-white">
-                    <option th:each="est : ${ {'Pendiente', 'Aprobada - Despacho Eco', 'Completada', 'Rechazada'} }"
-                            th:value="${est}" th:text="${est}" th:selected="${g.estadoSolicitud == est}"></option>
-                </select>
-            </div>
-        </div>
-    </div>
 </main>
 
 <!-- Modal Agregar / Editar Especificaciones -->
@@ -342,15 +321,6 @@ async function actualizarEstadoPedido(id, estadoPedido) {
     if (data.ok) KromaStore.mostrarToast('📦 Estado de pedido actualizado');
 }
 
-async function actualizarEstadoGarantia(id, estadoSolicitud) {
-    const resp = await fetch(`/admin/api/garantias/${id}/estado`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ estadoSolicitud })
-    });
-    const data = await resp.json();
-    if (data.ok) KromaStore.mostrarToast('🎨 Estado de garantía actualizado');
-}
 </script>
 
 <div th:replace="~{fragments/layout :: footer}"></div>
