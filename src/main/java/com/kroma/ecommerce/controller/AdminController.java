@@ -39,7 +39,7 @@ public class AdminController extends BaseController {
         this.pedidoService = pedidoService;
     }
 
-    @GetMapping
+    @GetMapping({"", "/"})
     public String mostrarDashboard(@RequestParam(required = false) String ok,
                                    @RequestParam(required = false) String error,
                                    Model model) {

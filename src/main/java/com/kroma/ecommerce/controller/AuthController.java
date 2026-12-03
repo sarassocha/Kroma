@@ -25,6 +25,21 @@ public class AuthController extends BaseController {
         this.usuarioRepo = usuarioRepo;
     }
 
+    @GetMapping("/login")
+    public String redirigirLogin() {
+        return "redirect:/auth/login";
+    }
+
+    @GetMapping("/registro")
+    public String redirigirRegistro() {
+        return "redirect:/auth/registro";
+    }
+
+    @GetMapping("/admin-login")
+    public String redirigirAdminLogin() {
+        return "redirect:/auth/admin-login";
+    }
+
     @GetMapping("/auth/login")
     public String mostrarLoginCliente(@RequestParam(required = false) String error,
                                       @RequestParam(defaultValue = "/") String next,
